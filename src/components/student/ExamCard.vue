@@ -25,7 +25,11 @@ const formatDate = (dateString) => {
 }
 
 const onActionClick = () => {
-  if (props.exam.status === 'AVAILABLE' || props.exam.status === 'IN_PROGRESS') {
+  if (props.exam.status === 'IN_PROGRESS') {
+    router.push(`/exams/${props.exam.scheduleId}`)
+    return
+  }
+  if (props.exam.status === 'AVAILABLE' && props.exam.isApproved !== false) {
     router.push(`/exams/${props.exam.scheduleId}`)
   }
 }
@@ -50,7 +54,7 @@ const onActionClick = () => {
           </div>
         </div>
 
-      <div class="shrink-0 ml-3">
+      <div class="shrink-0 ml-3 flex flex-col items-end gap-1.5">
         <span v-if="exam.status === 'AVAILABLE'" class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-md text-[10px] font-bold uppercase tracking-wider">
           Tersedia
         </span>
@@ -68,6 +72,19 @@ const onActionClick = () => {
         </span>
         <span v-else-if="exam.status === 'BLOCKED'" class="px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-md text-[10px] font-bold uppercase tracking-wider">
           Tidak Diizinkan
+        </span>
+
+        <span
+          v-if="exam.status === 'AVAILABLE' && exam.isApproved === true"
+          class="px-2.5 py-0.5 bg-green-50 text-green-700 border border-green-200 rounded-md text-[10px] font-bold uppercase tracking-wider"
+        >
+          Disetujui
+        </span>
+        <span
+          v-else-if="(exam.status === 'AVAILABLE' || exam.status === 'UPCOMING') && exam.isApproved === false"
+          class="px-2.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md text-[10px] font-bold uppercase tracking-wider"
+        >
+          Belum Disetujui
         </span>
       </div>
     </div>
@@ -106,14 +123,27 @@ const onActionClick = () => {
 
     <!-- Actions -->
     <div class="mt-6 mt-auto">
-      <button 
-        v-if="exam.status === 'AVAILABLE'"
-        @click="onActionClick"
-        class="w-full py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 focus:ring-4 focus:ring-blue-200 transition-all duration-300 flex justify-center items-center gap-2"
-      >
-        Masuk Ujian
-        <ArrowRight class="w-4 h-4" />
-      </button>
+      <template v-if="exam.status === 'AVAILABLE'">
+        <div v-if="exam.isApproved === false" class="space-y-2.5">
+          <p class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
+            Anda belum mendapatkan approval untuk mengikuti ujian ini. Silakan hubungi Admin.
+          </p>
+          <button
+            disabled
+            class="w-full py-3 bg-slate-200 text-slate-500 rounded-2xl text-sm font-bold cursor-not-allowed flex justify-center items-center gap-2"
+          >
+            Menunggu Approval Admin
+          </button>
+        </div>
+        <button 
+          v-else
+          @click="onActionClick"
+          class="w-full py-3 bg-blue-600 text-white rounded-2xl text-sm font-bold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/30 focus:ring-4 focus:ring-blue-200 transition-all duration-300 flex justify-center items-center gap-2"
+        >
+          Masuk Ujian
+          <ArrowRight class="w-4 h-4" />
+        </button>
+      </template>
 
       <button 
         v-else-if="exam.status === 'IN_PROGRESS'"

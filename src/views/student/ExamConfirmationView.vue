@@ -101,7 +101,14 @@ const startExam = async () => {
         </div>
       </div>
 
-      <div class="mt-8 bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
+      <div v-if="exam.status !== 'IN_PROGRESS' && exam.participant?.isApproved === false" class="mt-8 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+        <AlertCircle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div class="text-sm font-medium text-amber-800">
+          Anda belum mendapatkan approval untuk mengikuti ujian ini. Silakan hubungi Admin.
+        </div>
+      </div>
+
+      <div v-else class="mt-8 bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
         <AlertCircle class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
         <div class="text-sm font-medium text-blue-800">
           Pastikan data di atas sudah benar. Waktu ujian akan mulai dihitung setelah Anda menekan tombol "{{ exam.status === 'IN_PROGRESS' ? 'Lanjutkan Ujian' : 'Mulai Ujian' }}".
@@ -111,7 +118,8 @@ const startExam = async () => {
       <div class="mt-8 space-y-3">
         <button 
           @click="openModal"
-          class="w-full py-3.5 bg-blue-600 text-white rounded-xl text-base font-bold hover:bg-blue-700 focus:ring-4 focus:ring-blue-600/30 transition-all shadow-lg shadow-blue-500/20"
+          :disabled="exam.status !== 'IN_PROGRESS' && exam.participant?.isApproved === false"
+          class="w-full py-3.5 bg-blue-600 text-white rounded-xl text-base font-bold hover:bg-blue-700 focus:ring-4 focus:ring-blue-600/30 transition-all shadow-lg shadow-blue-500/20 disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed"
         >
           {{ exam.status === 'IN_PROGRESS' ? 'Lanjutkan Ujian' : 'Mulai Ujian' }}
         </button>

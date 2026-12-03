@@ -66,11 +66,27 @@ const proceedToConfirmation = () => {
       <span v-else-if="exam.status === 'COMPLETED'" class="px-2.5 py-1 bg-green-50 text-green-700 border border-green-200 rounded-md text-[10px] font-bold uppercase tracking-wider">
         Selesai
       </span>
+      <span v-else-if="exam.status === 'AVAILABLE' && exam.participant?.isApproved === false" class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-md text-[10px] font-bold uppercase tracking-wider">
+        Belum Disetujui
+      </span>
+      <span v-else-if="exam.status === 'AVAILABLE' && exam.participant?.isApproved === true" class="px-2.5 py-1 bg-green-50 text-green-700 border border-green-200 rounded-md text-[10px] font-bold uppercase tracking-wider">
+        Disetujui
+      </span>
     </div>
     
     <div class="p-6 md:p-8 flex flex-col items-center justify-center text-center">
       
-      <template v-if="exam.status === 'AVAILABLE' || exam.status === 'IN_PROGRESS'">
+      <template v-if="exam.status === 'AVAILABLE' && exam.participant?.isApproved === false">
+        <div class="mb-2 flex flex-col items-center text-amber-600">
+          <XCircle class="w-12 h-12 mb-3" />
+          <span class="text-lg font-bold">Menunggu Approval Admin</span>
+        </div>
+        <p class="text-sm font-medium text-slate-600 max-w-sm">
+          Anda belum mendapatkan approval untuk mengikuti ujian ini. Silakan hubungi Admin.
+        </p>
+      </template>
+
+      <template v-else-if="exam.status === 'AVAILABLE' || exam.status === 'IN_PROGRESS'">
         <p v-if="state === 'default'" class="text-sm font-medium text-slate-600 mb-6">
           Masukkan token yang diberikan oleh pengawas untuk masuk ke dalam ujian.
         </p>
